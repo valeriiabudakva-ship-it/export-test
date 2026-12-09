@@ -1,0 +1,43 @@
+name: Import Artemis recommendations to Issues
+
+on:
+  workflow_dispatch:
+    inputs:
+      csv_path:
+        description: "Шлях до CSV у репозиторії"
+        required: true
+      dry_run:
+        description: "Dry run — лише показати, що буде створено"
+        type: boolean
+        default: true
+      limit:
+        description: "Створити лише перші N рядків (0 = усі)"
+        required: true
+        default: "0"
+      import_label:
+        description: "Мітка для всіх імпортованих issues"
+        required: true
+        default: "artemis-import"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Import issues from CSV
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSV_PATH: ${{ inputs.csv_path }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          LIMIT: ${{ inputs.limit }}
+          IMPORT_LABEL: ${{ inputs.import_label }}
+        run: python import_issues.py
